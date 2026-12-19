@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DatabaseSessions">
+    <database-sessions>
+      <list>
+        <database-session id="c76e8ea2-303d-4489-881d-232350cf9173" dataSourceUniqueId="85d8be90-b696-4659-87eb-1f305ba818a8" name="Default session" defaultSession="true">
+          <config>
+            <DatabaseSessionConfig>
+              <option name="autoCommit" value="true" />
+            </DatabaseSessionConfig>
+          </config>
+        </database-session>
+      </list>
+    </database-sessions>
+  </component>
+</project>

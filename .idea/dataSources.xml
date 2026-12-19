@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSources">
+    <option name="dataSources">
+      <list>
+        <data-source name="Data Source" uuid="85d8be90-b696-4659-87eb-1f305ba818a8">
+          <advancedSettings>
+            <AdvancedSettings>
+              <keepAlivePeriod>60</keepAlivePeriod>
+            </AdvancedSettings>
+          </advancedSettings>
+          <executionSettings>
+            <ExecutionSettings />
+          </executionSettings>
+          <introspectionSettings>
+            <IntrospectionSettings>
+              <option name="introspectableDbObjectTypes">
+                <set>
+                  <option value="TABLES" />
+                  <option value="VIEWS" />
+                  <option value="FOREIGN_TABLES" />
+                  <option value="PARTITIONS" />
+                  <option value="INDICES" />
+                  <option value="PRIMARY_AND_UNIQUE_KEYS" />
+                  <option value="FOREIGN_KEYS" />
+                  <option value="TRIGGERS" />
+                  <option value="ROUTINES" />
+                  <option value="SEQUENCES" />
+                  <option value="VIEW_SOURCES" />
+                </set>
+              </option>
+            </IntrospectionSettings>
+          </introspectionSettings>
+          <jdbc-driver>org.postgresql.Driver</jdbc-driver>
+          <jdbc-driver-id>postgresql</jdbc-driver-id>
+          <jdbc-url>jdbc:postgresql://localhost:5432/corporate_dev</jdbc-url>
+          <dbtype>POSTGRES</dbtype>
+          <driver-lib>
+            <list>
+              <option value="C:\Users\HomePC\AppData\Roaming\GIGAIDE\GIGAIDE-2026.1\databaseRepository\org\postgresql\postgresql\42.7.7\postgresql-42.7.7.jar" />
+            </list>
+          </driver-lib>
+          <strategy>NEVER</strategy>
+          <authentication>USER_AND_PASSWORD</authentication>
+          <properties>
+            <map />
+          </properties>
+        </data-source>
+      </list>
+    </option>
+  </component>
+</project>
