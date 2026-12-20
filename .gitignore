@@ -1,3 +1,10 @@
+# Environment variables 
+.env
+
+# Build files
+.gradle/
+build/
+
 ### IntelliJ IDEA ###
 out/
 !**/src/main/**/out/
