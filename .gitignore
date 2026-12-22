@@ -4,6 +4,8 @@
 # Build files
 .gradle/
 build/
+.env.*
+!.env.example
 
 ### IntelliJ IDEA ###
 out/
