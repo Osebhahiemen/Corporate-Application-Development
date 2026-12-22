@@ -5,12 +5,15 @@ import models.Clients
 import models.Products
 import models.Orders
 import models.OrderItems
+import models.Lab5Orders
+import models.Lab5OrderItems
 
 import operations.DslOperations
 import operations.DaoOperations
 
 import org.jetbrains.exposed.v1.jdbc.SchemaUtils
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.transactions.TransactionManager
 
 import com.example.customers.infrastructure.OrderEventListener
 import com.example.api.configureServer
@@ -19,13 +22,25 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
 
 fun main() {
+    println("Starting database connection test...")
 
-    println("Starting Corporate Order Management System...")
-
-    // Connect to PostgreSQL
     val database = DatabaseFactory.database
 
-    println("PostgreSQL connection established!")
+    transaction(database) {
+        exec("SELECT 1") {
+            it.next()
+            println("Database connection successful: ${it.getInt(1)}")
+        }
+    }
+// }
+//fun main() {
+//
+//    println("Starting Corporate Order Management System...")
+//
+//    // Connect to PostgreSQL
+//    val database = DatabaseFactory.database
+//
+//    println("PostgreSQL connection established!")
 
     // Create tables using Exposed
     transaction(database) {
@@ -33,7 +48,9 @@ fun main() {
             Clients,
             Products,
             Orders,
-            OrderItems
+            OrderItems,
+            Lab5Orders,
+            Lab5OrderItems
         )
 
         println("Database tables created successfully!")

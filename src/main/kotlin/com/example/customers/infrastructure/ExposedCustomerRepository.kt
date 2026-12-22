@@ -4,16 +4,19 @@ package com.example.customers.infrastructure
 import com.example.customers.domain.Customer
 import com.example.customers.domain.CustomerRepository
 import database.DatabaseFactory
+import org.jetbrains.exposed.v1.jdbc.Database
 import models.Clients
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
-class ExposedCustomerRepository : CustomerRepository {
+class ExposedCustomerRepository(
+    private val database: Database = DatabaseFactory.database
+) : CustomerRepository {
 
     override fun register(customer: Customer): Customer =
-        transaction(DatabaseFactory.database) {
+        transaction(database) {
             val inserted = Clients.insert {
                 it[name] = customer.name
                 it[email] = customer.email
@@ -24,7 +27,7 @@ class ExposedCustomerRepository : CustomerRepository {
         }
 
     override fun findById(id: Int): Customer? =
-        transaction(DatabaseFactory.database) {
+        transaction(database) {
             Clients.selectAll()
                 .where { Clients.id eq id }
                 .singleOrNull()
@@ -39,7 +42,7 @@ class ExposedCustomerRepository : CustomerRepository {
         }
 
     override fun findByEmail(email: String): Customer? =
-        transaction(DatabaseFactory.database) {
+        transaction(database) {
             Clients.selectAll()
                 .where { Clients.email eq email }
                 .singleOrNull()

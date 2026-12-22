@@ -27,6 +27,8 @@ dependencies {
     testImplementation("com.tngtech.archunit:archunit:1.4.1")
     testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation(kotlin("test-junit5"))
+    implementation("io.github.cdimascio:dotenv-kotlin:6.4.2")
 }
 
 kotlin {
@@ -39,4 +41,10 @@ application {
 }
 tasks.test {
     useJUnitPlatform()
+}
+tasks.register<JavaExec>("loadTest") {
+    group = "verification"
+    description = "Runs 100 concurrent database queries"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("LoadTestKt")
 }
