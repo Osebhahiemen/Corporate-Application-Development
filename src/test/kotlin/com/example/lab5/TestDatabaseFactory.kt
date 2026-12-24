@@ -22,20 +22,26 @@ object TestDatabaseFactory {
 
     private val dataSource: HikariDataSource by lazy {
         val config = HikariConfig().apply {
+
             jdbcUrl = System.getenv("DB_TEST_URL")
                 ?.takeIf { it.isNotBlank() }
-                ?: env["DB_TEST_URL"]
+                ?: env["DB_TEST_URL"]?.takeIf { it.isNotBlank() }
                         ?: error("DB_TEST_URL is missing")
 
             username = System.getenv("DB_USER")
                 ?.takeIf { it.isNotBlank() }
-                ?: env["DB_USER"]
+                ?: env["DB_USER"]?.takeIf { it.isNotBlank() }
                         ?: error("DB_USER is missing")
 
             password = System.getenv("DB_PASSWORD")
                 ?.takeIf { it.isNotBlank() }
-                ?: env["DB_PASSWORD"]
+                ?: env["DB_PASSWORD"]?.takeIf { it.isNotBlank() }
                         ?: error("DB_PASSWORD is missing")
+
+            // Prevent tests from using the development database.
+            require(jdbcUrl.contains("/corporate_test")) {
+                "Integration tests must use the corporate_test database."
+            }
 
             driverClassName = "org.postgresql.Driver"
             maximumPoolSize = 5

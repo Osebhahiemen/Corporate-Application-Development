@@ -18,6 +18,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.Assertions.*
 import java.math.BigDecimal
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import com.example.lab5.domain.OrderStatus
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class OrderRepositoryIntegrationTest {
@@ -102,7 +106,7 @@ class OrderRepositoryIntegrationTest {
             )
         )
 
-        assertThrows(Exception::class.java) {
+        assertThrows(org.jetbrains.exposed.v1.exceptions.ExposedSQLException::class.java) {
             repository.create(order)
         }
 
@@ -113,37 +117,85 @@ class OrderRepositoryIntegrationTest {
         assertEquals(0, orderCount)
     }
 
-    @Test
-    fun `should reject stale optimistic locking update`() {
 
-        val order = Order(
-            clientId = clientId,
-            orderDate = System.currentTimeMillis(),
-            items = listOf(
-                OrderItem(
-                    productId = productId,
-                    quantity = 1,
-                    unitPrice = BigDecimal("25.00")
-                )
+@Test
+fun `should allow only one of two concurrent updates`() {
+
+    // Create an order with version 0.
+    val order = Order(
+        clientId = clientId,
+        orderDate = System.currentTimeMillis(),
+        items = listOf(
+            OrderItem(
+                productId = productId,
+                quantity = 1,
+                unitPrice = BigDecimal("25.00")
             )
         )
+    )
 
-        val created = repository.create(order)
-        val orderId = created.id!!
+    val created = repository.create(order)
+    val orderId = created.id!!
 
-        // First update succeeds with version 0.
-        assertTrue(
-            repository.updateStatus(orderId, "CONFIRMED", 0)
-        )
+    // Two threads will attempt to update the same order.
+    val executor = Executors.newFixedThreadPool(2)
 
-        // Second update uses stale version 0 and must fail.
-        assertThrows(OptimisticLockException::class.java) {
-            repository.updateStatus(orderId, "CANCELLED", 0)
+    // Ensure both threads are ready before they start.
+    val ready = CountDownLatch(2)
+    val startGate = CountDownLatch(1)
+
+    try {
+        val firstUpdate = executor.submit<Boolean> {
+            ready.countDown()
+            startGate.await()
+
+            try {
+                repository.updateStatus(orderId, OrderStatus.CONFIRMED, 0)
+            } catch (e: OptimisticLockException) {
+                false
+            }
         }
 
+        val secondUpdate = executor.submit<Boolean> {
+            ready.countDown()
+            startGate.await()
+
+            try {
+                repository.updateStatus(orderId, OrderStatus.CANCELLED, 0)
+            } catch (e: OptimisticLockException) {
+                false
+            }
+        }
+
+        // Wait until both threads are ready.
+        assertTrue(ready.await(5, TimeUnit.SECONDS))
+
+        // Release both threads at approximately the same time.
+        startGate.countDown()
+
+        val results = listOf(
+            firstUpdate.get(10, TimeUnit.SECONDS),
+            secondUpdate.get(10, TimeUnit.SECONDS)
+        )
+
+        // Exactly one update must succeed.
+        assertEquals(1, results.count { it })
+
+        // Exactly one update must be rejected.
+        assertEquals(1, results.count { !it })
+
+        // Verify the final database state.
         val updated = repository.findWithItems(orderId)
 
-        assertEquals("CONFIRMED", updated!!.status)
+        assertNotNull(updated)
+        assertTrue(
+            updated!!.status == OrderStatus.CONFIRMED ||
+            updated.status == OrderStatus.CANCELLED
+        )
         assertEquals(1, updated.version)
+
+    } finally {
+        executor.shutdownNow()
     }
+}
 }

@@ -14,7 +14,7 @@ data class Order(
     val id: UUID? = null,
     val clientId: Int,
     val orderDate: Long,
-    val status: String = "PENDING",
+    val status: OrderStatus = OrderStatus.PENDING,
     val version: Int = 0,
     val items: List<OrderItem>
 )
